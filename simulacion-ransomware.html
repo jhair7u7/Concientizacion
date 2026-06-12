@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulación de Ataque</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #050505;
+      color: white;
+      overflow: hidden;
+    }
+
+    .inicio {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #111, #330000);
+      text-align: center;
+      padding: 30px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 35px;
+      max-width: 600px;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.4);
+    }
+
+    .card h1 {
+      color: #ff3b3b;
+      font-size: 36px;
+      margin-bottom: 15px;
+    }
+
+    .card p {
+      font-size: 18px;
+      line-height: 1.5;
+      color: #ddd;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #ff3b3b;
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #c90000;
+      transform: scale(1.05);
+    }
+
+    .simulacion {
+      display: block;
+      height: 100vh;
+      width: 100vw;
+      background: radial-gradient(circle, #300000, #000);
+      padding: 40px;
+      position: relative;
+      animation: parpadeo 1.2s infinite alternate;
+    }
+
+    @keyframes parpadeo {
+      from {
+        box-shadow: inset 0 0 40px rgba(255, 0, 0, 0.4);
+      }
+      to {
+        box-shadow: inset 0 0 100px rgba(255, 0, 0, 0.9);
+      }
+    }
+
+    .alerta {
+      text-align: center;
+      border: 3px solid red;
+      padding: 30px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 40px red;
+    }
+
+    .alerta h1 {
+      font-size: 48px;
+      color: #ff0000;
+      margin: 0 0 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .alerta h2 {
+      color: #ffcc00;
+      font-size: 28px;
+    }
+
+    .mensaje {
+      margin-top: 25px;
+      font-size: 20px;
+      line-height: 1.6;
+    }
+
+    .contador {
+      font-size: 42px;
+      color: #ffcc00;
+      font-weight: bold;
+      margin: 25px 0;
+    }
+
+    .archivos {
+      margin-top: 30px;
+      background: #111;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      color: #00ff66;
+      height: 180px;
+      overflow: hidden;
+      text-align: left;
+      border: 1px solid #00ff66;
+    }
+
+    .barra {
+      width: 100%;
+      height: 25px;
+      background: #333;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .progreso {
+      width: 0%;
+      height: 100%;
+      background: red;
+      animation: cargar 12s linear forwards;
+    }
+
+    @keyframes cargar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    .salida {
+      position: absolute;
+      bottom: 25px;
+      right: 25px;
+      background: #222;
+      color: white;
+      border: 1px solid #fff;
+    }
+
+    .educativo {
+      position: absolute;
+      bottom: 25px;
+      left: 25px;
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    .final {
+      display: none;
+      height: 100vh;
+      background: #f5f5f5;
+      color: #222;
+      padding: 50px;
+      text-align: center;
+    }
+
+    .final h1 {
+      color: #0b7a3b;
+      font-size: 42px;
+    }
+
+    .final p {
+      font-size: 20px;
+      max-width: 800px;
+      margin: 20px auto;
+      line-height: 1.6;
+    }
+
+    .tips {
+      max-width: 800px;
+      margin: 30px auto;
+      text-align: left;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .tips li {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="simulacion" id="simulacion">
+    <div class="alerta">
+      <h1>⚠ Sistema comprometido ⚠</h1>
+      <h2>Sus archivos han sido bloqueados</h2>
+
+      <p class="mensaje">
+        Se ha detectado actividad sospechosa en este equipo.<br>
+        Documentos, imágenes y archivos importantes están siendo cifrados.
+      </p>
+
+      <div class="contador" id="contador">00:05:00</div>
+
+      <p class="mensaje">
+        No apague el equipo. No desconecte la red.<br>
+        Contacte inmediatamente al área de Sistemas.
+      </p>
+
+      <div class="barra">
+        <div class="progreso"></div>
+      </div>
+
+      <div class="archivos" id="archivos"></div>
+    </div>
+  </section>
+
+  <section class="final" id="final">
+    <h1>Simulación finalizada</h1>
+
+    <p>
+      Esto fue solo una demostración visual. Ningún archivo fue afectado.
+      El objetivo es mostrar el impacto psicológico y operativo que puede causar
+      un ataque de ransomware real.
+    </p>
+
+    <div class="tips">
+      <h2>Lecciones importantes:</h2>
+      <ul>
+        <li>No abrir archivos adjuntos sospechosos.</li>
+        <li>No ingresar contraseñas en enlaces desconocidos.</li>
+        <li>Reportar correos extraños al área de Sistemas.</li>
+        <li>Mantener copias de seguridad actualizadas.</li>
+        <li>No conectar USB desconocidos al equipo.</li>
+        <li>Ante una alerta sospechosa, no intentar resolverlo solo.</li>
+      </ul>
+    </div>
+
+    <button onclick="reiniciar()">Volver al inicio</button>
+  </section>
+
+  <script>
+    let tiempoVisual = 300;
+    let tiempoReal = 30;
+    let intervaloContador;
+    let intervaloArchivos;
+
+    const archivosFake = [
+      "Cifrando: Banco_de_Alimentos_Perú",
+      "Cifrando: Cuentas_bancarias.pdf",
+      "Cifrando: actas_consolidadas_2025.pdf",
+      "Cifrando: guias_de_remision.xlsx",
+      "Cifrando: evidencias_donacion.zip",
+      "Cifrando: usuarios_sistema.csv",
+      "Cifrando: backup_servidor.sql",
+      "Cifrando: documentos_financieros.xlsx",
+      "Cifrando: contratos_2026.pdf",
+      "Cifrando: fotos_evento.jpg",
+      "Cifrando: base_datos_backup.sql",
+      "Cifrando: reporte_rrhh.docx",
+      "Cifrando: actas_consolidadas.pdf",
+      "Cifrando: usuarios_sistema.csv",
+      "Cifrando: evidencia_entrega.zip",
+      "Cifrando: archivo_confidencial.xlsx",
+      "Cifrando: presentación_capacitación.pptx",
+      "Cifrando: Hackaton 2026.xlsx",
+      "Cifrando: Iris.xlsx"
+    ];
+
+    function iniciarSimulacion() {
+      document.getElementById("simulacion").style.display = "block";
+      document.getElementById("final").style.display = "none";
+    
+      iniciarContador();
+      mostrarArchivos();
+    }
+
+    function iniciarContador() {
+      intervaloContador = setInterval(() => {
+        tiempoVisual--;
+        tiempoReal--;
+
+        let minutos = Math.floor(tiempoVisual / 60);
+        let segundos = tiempoVisual % 60;
+
+        document.getElementById("contador").textContent =
+          "00:" +
+          String(minutos).padStart(2, "0") +
+          ":" +
+          String(segundos).padStart(2, "0");
+
+        if (tiempo <= 0) {
+          terminarSimulacion();
+        }
+      }, 1000);
+    }
+
+    function mostrarArchivos() {
+      let caja = document.getElementById("archivos");
+      let index = 0;
+
+      intervaloArchivos = setInterval(() => {
+        const linea = document.createElement("div");
+        linea.textContent = archivosFake[index % archivosFake.length] + "  [BLOQUEADO]";
+        caja.appendChild(linea);
+        caja.scrollTop = caja.scrollHeight;
+        index++;
+      }, 700);
+    }
+
+    function terminarSimulacion() {
+      clearInterval(intervaloContador);
+      clearInterval(intervaloArchivos);
+
+      document.getElementById("simulacion").style.display = "none";
+      document.getElementById("final").style.display = "block";
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    }
+
+    function reiniciar() {
+      tiempoVisual = 300;
+      tiempoReal = 30;
+      document.getElementById("archivos").innerHTML = "";
+      iniciarSimulacion();
+    }
+
+    window.onload = function() {
+        iniciarSimulacion();
+    };
+    
+    document.addEventListener("click", function() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        }
+    })
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        terminarSimulacion();
+      }
+    });
+  </script>
+
+</body>
+</html>
